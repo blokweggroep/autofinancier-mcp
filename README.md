@@ -1,68 +1,48 @@
-# DeAutofinancier Vehicle Search MCP
+# Blokweg Groep MCP (De Autofinancier)
 
-**MCP server for searching the used vehicle inventory of De Autofinancier (The Netherlands).**
+**MCP server of Blokweg Groep / De Autofinancier (The Netherlands).**
 
 - **Endpoint:** `https://mcp.deautofinancier.nl/mcp`
 - **Transport:** Streamable HTTP
-- **Authentication:** None required
+- **Authentication:** none required
 - **Protocol:** [Model Context Protocol](https://modelcontextprotocol.io)
+- **Availability:** all services are only available to persons and companies established or resident in the **Netherlands**.
 
-Search approximately 97,000 second-hand vehicles listed by affiliated car
-dealers across the Netherlands, including asking prices and monthly payment
-estimates for consumer finance and financial lease.
+Search ~97,000 used vehicles of affiliated car dealers across the Netherlands,
+calculate **financial lease** and **consumer car financing**, submit
+**leads and financing applications** to the CRM, and answer questions about
+processes and about Blokweg Groep and its labels.
 
-## Tools
+## Tools (18)
 
-### `search_vehicles`
+**Vehicle inventory**
+- `search_vehicle_adverts` — search adverts; many optional filters (brand, model, price range in whole EUR, location + radius, finance product/intent, sort, paging)
+- `get_filter_counts` — how many adverts match per filter value given the current filters
+- `get_vehicle_advert_detail` — full detail of one advert by `advertId`
+- `get_lists_full` — all code lists (makes, models, colors, fuel types, …) with synonyms; use to translate user input to official codes
 
-Search the vehicle inventory. All filters are optional and freely
-combinable. Filter values are lowercase English codes.
+**Calculations** (amounts in whole EUR; term in months: multiples of 12 from 12 to 72)
+- `calculate_financial_lease` / `calculate_financial_lease_table`
+- `calculate_consumer_finance` / `calculate_consumer_finance_table` — consumer credit responses include the legally required Dutch warning *"Let op! Geld lenen kost geld"*; relay it verbatim
 
-Key filters (19 total):
+**Leads & applications**
+- `submit_financial_lease_application` — business; KvK number required (validated against CRM)
+- `submit_consumer_finance_application` — private; phone OR email
+- `submit_vehicle_lead` — question/info/testdrive/trade-in. **Only for adverts in our own inventory** (`advertId` from `search_vehicle_adverts` is required); questions about externally advertised vehicles cannot be forwarded to a dealer
+- all submit tools accept an optional `idempotencyKey` (UUID per submission; reuse on retry — no duplicate lead is created)
 
-| Filter | Example values |
-|---|---|
-| `make`, `model` | `kia`, `e-niro` |
-| `fuelType` | `electricity`, `hybrid`, `petrol`, `diesel` |
-| `color` | `blue`, `black`, `white` |
-| `bodyType` | `suv`, `stationwagon`, `sedan` |
-| `priceMin` / `priceMax` | EUR amounts |
-| `monthlyPaymentMax` | maximum monthly payment in EUR |
-| `financeProduct` | `consumer-finance`, `financial-lease` |
-| `sort` | `price-asc`, `monthly-payment-asc`, `year-desc`, ... |
+**Validation (pre-checks before submitting)**
+- `validate_kvk_number`, `lookup_company_kvk`, `validate_phone_number`, `validate_email_address`
 
-Full parameter descriptions, including all valid values, are provided in the
-tool's input schema.
-
-### `list_filter_values`
-
-Returns all valid filter values (makes, models, colors, fuel types, etc.)
-from the official taxonomy.
+**Knowledge base**
+- `get_financial_lease_process_info`, `get_consumer_finance_process_info`, `get_company_info` — optional `topic` key; call without topic to list available topics (e.g. `what-is-financial-lease`, `step-by-step-process`, `faq`, `official-registration`)
 
 ## Usage notes for AI agents
 
-1. **Call `list_filter_values` first** if you are not certain which code a
-   make, model or filter value has. The search API silently ignores unknown
-   values — an invalid filter may cause the full inventory to be returned.
-2. **Kia Niro naming:** the electric Niro is `e-niro` (model years up to 2023)
-   and `niro` (2023 onwards, "Niro EV"). For recent electric Niros, combine
-   `model=niro` with `fuelType=electricity`.
-3. Multiple values per filter are comma-separated: `make=audi,bmw`.
-
-## Example call
-
-```json
-{
-  "make": "kia",
-  "model": "niro",
-  "color": "blue",
-  "fuelType": "electricity",
-  "odometerMax": 60000
-}
-```
-
-Returns matching vehicles with year, mileage, price, monthly payment
-estimates and a direct link to the listing.
+1. Always reply to the end user **in the language they use** (Dutch, Turkish, Arabic, English, …); you may translate the Dutch knowledge content and vehicle data. Keep the legal warning *"Let op! Geld lenen kost geld"* verbatim in Dutch.
+2. Use `get_lists_full` (or the tool input schemas) to resolve user terms ("grijs", "VW") to official codes before searching.
+3. Amounts are whole euros only; desired terms are multiples of 12 (12–72 months).
+4. For vehicle questions, always pass an `advertId` from `search_vehicle_adverts` — we can only forward questions for our own inventory.
 
 ## Related resources
 
@@ -75,9 +55,9 @@ estimates and a direct link to the listing.
 
 This repository publishes the [server.json](./server.json) manifest for the
 official MCP Registry. The server is hosted by
-[De Autofinancier](https://www.deautofinancier.nl); source code is not part
-of this repository.
+[De Autofinancier](https://www.deautofinancier.nl) (Blokweg Groep); source code
+is not part of this repository.
 
 ---
 
-*MCP server — DeAutofinancier Vehicle Search — De Autofinancier, Netherlands*
+*MCP server — Blokweg Groep / De Autofinancier — Netherlands*
