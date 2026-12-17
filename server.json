@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.blokweggroep/autofinancier-mcp",
-  "title": "DeAutofinancier Vehicle Search",
-  "description": "Search ~97,000 used vehicles in the Netherlands with consumer finance and lease monthly payments.",
+  "title": "Blokweg Groep MCP (De Autofinancier)",
+  "description": "MCP server of Blokweg Groep / De Autofinancier (Netherlands): search ~97,000 used vehicles of affiliated dealers, calculate financial lease and consumer car financing, submit lead/financing applications to the CRM, and answer questions about processes and company info. Services are only available to persons and companies established or resident in the Netherlands.",
   "version": "1.0.0",
   "remotes": [
     {
@@ -11,14 +11,24 @@
     }
   ],
   "tools": [
-    {
-      "name": "search_vehicles",
-      "description": "Search used vehicles in the De Autofinancier inventory. All filters are optional and freely combinable. Filter values are lowercase English codes; unknown values are silently ignored by the API (you will then get EVERYTHING back). Use list_filter_values first if you are not sure which codes to use."
-    },
-    {
-      "name": "list_filter_values",
-      "description": "Returns all valid filter values (makes, models, colors, fuel types, etc.) from the official taxonomy. Use this before searching if you are not sure which code a make or model has — the API silently ignores invalid values."
-    }
+    { "name": "search_vehicle_adverts", "description": "Search the vehicle inventory of De Autofinancier / Blokweg Groep (affiliated dealers, Netherlands). Many optional filters: brand, model, price range (whole EUR), location + radius, finance product/intent, sort, paging." },
+    { "name": "get_filter_counts", "description": "How many adverts match per filter value, given the current filters. Use for 'how many X under Y' questions and to suggest next filter steps." },
+    { "name": "get_vehicle_advert_detail", "description": "Full detail of one advert by advertId: price, finance proposals, vehicle details, dealer address/location, images, accessories." },
+    { "name": "calculate_financial_lease", "description": "Financial lease calculation for one configuration (price, down payment, term in months — multiples of 12 from 12 to 72, residual value)." },
+    { "name": "calculate_financial_lease_table", "description": "Financial lease overview across all durations." },
+    { "name": "calculate_consumer_finance", "description": "Consumer car loan calculation (no residual value). Response includes the legally required Dutch warning 'Let op! Geld lenen kost geld' — relay it verbatim." },
+    { "name": "calculate_consumer_finance_table", "description": "Consumer finance overview across all durations." },
+    { "name": "submit_financial_lease_application", "description": "Submit a financial lease application (business, KvK number required). KvK/phone/email are validated first. Optional idempotencyKey prevents duplicate leads on retry." },
+    { "name": "submit_consumer_finance_application", "description": "Submit a consumer finance application (private; phone OR email sufficient). Optional idempotencyKey prevents duplicate leads on retry." },
+    { "name": "submit_vehicle_lead", "description": "Submit a question/info request/testdrive/trade-in about a vehicle. ONLY for adverts in our own inventory — advertId (from search_vehicle_adverts) is required; questions about externally advertised vehicles cannot be forwarded to a dealer." },
+    { "name": "get_financial_lease_process_info", "description": "Knowledge base: the financial lease process at De Autofinancier (steps, requirements, documents, FAQ). Optional topic key; call without topic to list all topics." },
+    { "name": "get_consumer_finance_process_info", "description": "Knowledge base: the consumer car financing process (personal loan vs private lease, steps, FAQ). Optional topic key." },
+    { "name": "get_company_info", "description": "Knowledge base: Blokweg Groep and its labels (De Autofinancier, De Verzekeraar, De Financier, De Hypotheekverlener), contact details, official registration numbers (KvK/AFM/Kifid). Optional topic key." },
+    { "name": "get_lists_full", "description": "All code lists (makes, models, colors, fuel types, ...) with options and synonyms, polled from the VMS API. Use to translate user input (e.g. 'grijs') to official codes before searching." },
+    { "name": "validate_kvk_number", "description": "Validate a Dutch KvK number (8 digits) against the CRM baseprofile service. Returns VALID / INVALID / NOT CHECKED." },
+    { "name": "lookup_company_kvk", "description": "Look up a KvK number by company name via CRM company search." },
+    { "name": "validate_phone_number", "description": "Sanitize (06… → +316…) and validate a phone number against the CRM validation service." },
+    { "name": "validate_email_address", "description": "Validate an email address (format + CRM validation service)." }
   ],
   "repository": {
     "url": "https://github.com/blokweggroep/autofinancier-mcp",
@@ -28,34 +38,23 @@
   "websiteUrl": "https://www.deautofinancier.nl",
   "documentationUrl": "https://www.deautofinancier.nl/llms.txt",
   "links": [
-    {
-      "type": "documentation",
-      "url": "https://www.deautofinancier.nl/llms.txt",
-      "label": "Documentation for AI agents (llms.txt)"
-    },
-    {
-      "type": "openapi",
-      "url": "https://www.deautofinancier.nl/api/openapi.json",
-      "label": "OpenAPI 3.1 specification of the underlying search API"
-    },
-    {
-      "type": "other",
-      "url": "https://www.deautofinancier.nl/.well-known/vehicle-taxonomy",
-      "label": "Vehicle taxonomy with all valid filter values"
-    }
+    { "type": "documentation", "url": "https://www.deautofinancier.nl/llms.txt", "label": "Documentation for AI agents (llms.txt)" },
+    { "type": "openapi", "url": "https://www.deautofinancier.nl/api/openapi.json", "label": "OpenAPI 3.1 specification of the underlying HTTP API" },
+    { "type": "other", "url": "https://www.deautofinancier.nl/.well-known/vehicle-taxonomy", "label": "Vehicle taxonomy with all valid filter values" }
   ],
-"tags": [
-  "mcp",
-  "mcp-server",
-  "automotive",
-  "vehicle-search",
-  "car-search",
-  "used-cars",
-  "car-dealers",
-  "netherlands",
-  "vehicle-finance",
-  "car-finance",
-  "financial-lease",
-  "consumer-finance"
-]
+  "tags": [
+    "mcp",
+    "mcp-server",
+    "automotive",
+    "vehicle-search",
+    "car-search",
+    "used-cars",
+    "car-dealers",
+    "netherlands",
+    "vehicle-finance",
+    "car-finance",
+    "financial-lease",
+    "consumer-finance",
+    "lead-generation"
+  ]
 }
