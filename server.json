@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.blokweggroep/autofinancier-mcp",
   "title": "Blokweg Groep MCP (De Autofinancier)",
-  "description": "MCP server of Blokweg Groep / De Autofinancier (Netherlands): search ~97,000 used vehicles of affiliated dealers, calculate financial lease and consumer car financing, submit lead/financing applications to the CRM, and answer questions about processes and company info. Services are only available to persons and companies established or resident in the Netherlands.",
+  "description": "Search 100k used cars (NL), calculate lease & loan, submit leads — Blokweg Groep / De Autofinancier",
   "version": "2.0.0",
   "remotes": [
     {
