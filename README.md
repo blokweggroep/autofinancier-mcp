@@ -8,7 +8,10 @@
 - **Protocol:** [Model Context Protocol](https://modelcontextprotocol.io)
 - **Availability:** all services are only available to persons and companies established or resident in the **Netherlands**.
 
-Search 97k used cars (NL), calculate lease & loan, submit leads — Blokweg Groep / De Autofinancier
+Search ~100,000 used vehicles of affiliated car dealers across the Netherlands,
+calculate **financial lease** and **consumer car financing**, submit
+**leads and financing applications** to the CRM, and answer questions about
+processes and about Blokweg Groep and its labels.
 
 ## Tools (18)
 
